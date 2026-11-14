@@ -2270,13 +2270,15 @@ def pre_single_extension_hf_xet(ext, *args, **kwargs):
       source to remove the "asm" feature from the sha2 dependency.
       see https://github.com/huggingface/xet-core/issues/582
     """
-    if ext.name in ['hf_xet', 'hf-xet'] and ext.version in ['1.1.7', '1.2.0']:
+    if ext.name in ['hf_xet', 'hf-xet'] and ext.version in ['1.1.7', '1.2.0', '1.5.1']:
         cpu_target = get_eessi_envvar('EESSI_SOFTWARE_SUBDIR')
         if cpu_target == CPU_TARGET_AARCH64_GENERIC:
             if ext.version == '1.1.7':
                 sed_cmd = r"""sed -i '/^sha2 = / s/, features = \["asm"\]//' data/Cargo.toml && """
             elif ext.version == '1.2.0':
                 sed_cmd = r"""sed -i '/^sha2 = / s/, features = \["asm"\]//' ../data/Cargo.toml && """
+            elif ext.version == '1.5.1':
+                sed_cmd = r"""sed -i '/^sha2 = / s/, features = \["asm"\]//' xet_data/Cargo.toml && """
             ext.cfg['preinstallopts'] = sed_cmd + ext.cfg.get('preinstallopts', '')
             ext.log.info("Injected data/Cargo.toml sha2 asm patch into preinstallopts for hf_xet on %s", cpu_target)
     else:
